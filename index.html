@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Variant Parallelism</title>
   <meta name="description" content="Every device runs a complete, lightweight variant of a neural network. A master combines the answers that arrive in time, so the system keeps answering when devices fail.">
+  <meta name="author" content="Navidreza Asadi">
   <meta property="og:title" content="Variant Parallelism">
   <meta property="og:description" content="Distributed inference that keeps answering when devices fail.">
   <meta property="og:url" content="https://variantparallelism.github.io">
@@ -37,6 +38,8 @@
     <div class="wrap">
       <h1>Variant Parallelism</h1>
       <p class="lead">Distributed inference that keeps answering when devices fail</p>
+      <div class="authors"><span>VP paper</span><div>Navidreza Asadi, Maziar Goudarzi</div>
+        <span>VIP paper</span><div>Navidreza Asadi, Sagnik Dutta, Wolfgang Kellerer</div></div>
       <p class="intro">Small devices often work in groups, and a neural network can be cut into
         pieces that they compute together. Such a group depends on its weakest member, because one
         lost piece stops the prediction. We give every device a complete, lightweight variant of
@@ -152,7 +155,7 @@ docker compose up        # then open http://localhost:8090</code></pre>
 
     <section class="wrap last" id="cite">
       <h2>Cite</h2>
-      <p>N. Asadi and M. Goudarzi, <a href="https://doi.org/10.1109/JIOT.2023.3285877">Variant Parallelism:
+      <p>Navidreza Asadi and Maziar Goudarzi, <a href="https://doi.org/10.1109/JIOT.2023.3285877">Variant Parallelism:
         Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices</a>,
         IEEE Internet of Things Journal, 2024.</p>
       <div class="bib"><button type="button" class="copy">Copy</button><pre><code>@article{asadi2024variant,
@@ -166,7 +169,7 @@ docker compose up        # then open http://localhost:8090</code></pre>
   year    = {2024},
   doi     = {10.1109/JIOT.2023.3285877}
 }</code></pre></div>
-      <p>N. Asadi, S. Dutta, and W. Kellerer, <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">Variant
+      <p>Navidreza Asadi, Sagnik Dutta, and Wolfgang Kellerer, <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">Variant
         Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI</a>,
         IEEE GLOBECOM Workshops, 2025.</p>
       <div class="bib"><button type="button" class="copy">Copy</button><pre><code>@inproceedings{asadi2025vip,

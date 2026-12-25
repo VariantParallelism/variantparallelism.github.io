@@ -38,6 +38,8 @@ p { margin: 0 0 14px; }
 .hero { border-bottom: 1px solid var(--line); padding: 44px 0 46px; }
 .hero h1 { font-size: 72px; line-height: 1.05; margin: 0; color: var(--accent-text); }
 .hero .lead { font-size: 31px; line-height: 1.3; margin: 12px 0 20px; }
+.hero .authors { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 18px; margin-bottom: 18px; }
+.hero .authors span { color: var(--muted); }
 .hero .intro { font-size: 20px; color: var(--muted); }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
 .button { padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); text-decoration: none; font-size: 17px; }
