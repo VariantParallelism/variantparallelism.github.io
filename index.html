@@ -38,13 +38,19 @@
     <div class="wrap">
       <h1>Variant Parallelism</h1>
       <p class="lead">Distributed inference that keeps answering when devices fail</p>
-      <div class="authors"><span>VP paper</span><div>Navidreza Asadi, Maziar Goudarzi</div>
-        <span>VIP paper</span><div>Navidreza Asadi, Sagnik Dutta, Wolfgang Kellerer</div></div>
-      <p class="intro">Small devices often work in groups, and a neural network can be cut into
-        pieces that they compute together. Such a group depends on its weakest member, because one
-        lost piece stops the prediction. We give every device a complete, lightweight variant of
-        the network instead. The devices look at one input, and a master combines the answers that
-        arrive in time. One answer is enough for a prediction, and more answers make it better.</p>
+      <p class="authors"><span>VP paper</span> <b>Navidreza Asadi</b>, Maziar Goudarzi<br>
+        <span>VIP paper</span> <b>Navidreza Asadi</b>, Sagnik Dutta, Wolfgang Kellerer</p>
+      <p class="intro">A smart home is full of small computers. The speaker, the TV, the cameras, and the
+        thermostat have processors that sit idle for most of the day. Together they could run a
+        neural network at home, so that images from the living room do not have to go to the cloud.</p>
+      <p class="intro">The usual way to share the work is to cut one network into pieces and give each device
+        a piece. The devices then have to exchange large intermediate results over Wi-Fi, and the
+        prediction stops as soon as someone unplugs the speaker.</p>
+      <p class="intro">We give every device a small but complete variant of the network instead. Each one looks
+        at the input on its own and returns its best guesses in about 10 bytes, and a master
+        combines the answers that arrive in time. A variant has less than a sixth of the parameters
+        of MobileNetV2. On CIFAR-10, five variants together reach 95.8 % accuracy, about one point
+        below the full MobileNetV2, and they stay at roughly 95 % when any two of them are lost.</p>
       <p class="buttons">
         <a class="button primary" href="https://doi.org/10.1109/JIOT.2023.3285877">VP paper, IoT-J 2024</a>
         <a class="button primary" href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">VIP paper, GLOBECOM Workshops 2025</a>
