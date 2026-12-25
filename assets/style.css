@@ -44,7 +44,7 @@ p { margin: 0 0 14px; }
 .button:hover { border-color: var(--muted); }
 .button.primary { background: var(--button); border-color: var(--button); color: #fff; }
 
-.lab, .callout { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.lab { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .tabs button, .copy { font: inherit; font-size: 16px; padding: 5px 13px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); background: var(--bg); cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--button); border-color: var(--button); color: #fff; }
@@ -92,10 +92,6 @@ table { border-collapse: collapse; width: 100%; font-size: 17px; margin: 8px 0 1
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 td i { font-style: normal; color: var(--muted); }
-.callout { margin-top: 28px; border-left: 5px solid var(--accent); }
-.callout ul { margin: 8px 0 12px; padding-left: 22px; }
-.callout li { margin-bottom: 6px; }
-.callout p { margin: 0; }
 pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 15px; line-height: 1.5; margin: 0 0 18px; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
 .bib { position: relative; margin-bottom: 26px; }
@@ -121,7 +117,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
   .hero .lead { font-size: 24px; }
   .hero .intro { font-size: 18px; }
   h2 { font-size: 28px; }
-  .lab, .callout { padding: 14px; }
+  .lab { padding: 14px; }
   table { font-size: 14px; }
   th, td { padding: 7px 3px; }
   th { white-space: normal; vertical-align: bottom; }

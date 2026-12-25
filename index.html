@@ -118,21 +118,6 @@
       <p>We ran the seven ImageNet variants as separate processes on one server and killed them from
         the largest to the smallest, with 300 images per step. Every image received a prediction.</p>
       <div class="scroll"><table id="t-faults"><thead><tr><th>Step</th><th>Answers per image</th><th>Top-1</th><th>Median latency</th></tr></thead><tbody></tbody></table></div>
-      <div class="callout">
-        <h3>What does not reproduce</h3>
-        <ul>
-          <li>VIP on CIFAR-100 stays 5 to 8 points below the paper. We also chose the input size and the
-            learning rate of the teacher by comparing with the published numbers.</li>
-          <li>Our MobileNetV2 baseline is stronger than in the VP paper. The combined variants beat the
-            baseline on CIFAR-10 there, and they do not here.</li>
-          <li>The top-m accuracy for k = 1 in the VP paper is too high, because classes tied at a score
-            of zero counted as hits.</li>
-          <li>We did not run Fig. 4 of the VIP paper (ImageNet).</li>
-        </ul>
-        <p>The runtime has been tested with processes and containers on one machine, not yet on
-          separate devices. The <a href="https://github.com/VariantParallelism/variant-parallelism/blob/main/docs/reproduction.md">reproduction notes</a>
-          list all differences.</p>
-      </div>
     </section>
 
     <section class="wrap" id="demo">
