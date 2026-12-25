@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Variant Parallelism</title>
+  <meta name="description" content="Every device runs a complete, lightweight variant of a neural network. A master combines the answers that arrive in time, so the system keeps answering when devices fail.">
+  <meta property="og:title" content="Variant Parallelism">
+  <meta property="og:description" content="Distributed inference that keeps answering when devices fail.">
+  <meta property="og:url" content="https://variantparallelism.github.io">
+  <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="topbar" id="topbar">
+    <div class="wrap bar">
+      <nav class="nav" aria-label="Sections">
+        <a class="brand" href="#top">Variant Parallelism</a>
+        <div class="links" id="nav-links">
+          <a href="#try">Try it</a><a href="#design">Design</a><a href="#results">Results</a><a href="#demo">Demo</a><a href="#code">Code</a><a href="#cite">Cite</a>
+        </div>
+      </nav>
+      <div class="actions">
+        <button id="menu" class="theme menu" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <button id="theme" class="theme" type="button" aria-label="Switch to light mode">
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero" id="top">
+    <div class="wrap">
+      <h1>Variant Parallelism</h1>
+      <p class="lead">Distributed inference that keeps answering when devices fail</p>
+      <p class="intro">Small devices often work in groups, and a neural network can be cut into
+        pieces that they compute together. Such a group depends on its weakest member, because one
+        lost piece stops the prediction. We give every device a complete, lightweight variant of
+        the network instead. The devices look at one input, and a master combines the answers that
+        arrive in time. One answer is enough for a prediction, and more answers make it better.</p>
+      <p class="buttons">
+        <a class="button primary" href="https://doi.org/10.1109/JIOT.2023.3285877">VP paper, IoT-J 2024</a>
+        <a class="button primary" href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">VIP paper, GLOBECOM Workshops 2025</a>
+        <a class="button" href="https://github.com/VariantParallelism/variant-parallelism">Code and artifact</a>
+        <a class="button" href="https://github.com/VariantParallelism/demo">Live demo</a>
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap" id="try">
+      <h2>Switch devices off</h2>
+      <p>Tap a device to disconnect it. The accuracy below is what we measured on the full test
+        set for exactly the combination of variants that remains.</p>
+      <div class="lab">
+        <div class="tabs" id="tabs" role="group" aria-label="Dataset"></div>
+        <div class="devices" id="devices"></div>
+        <div class="readout">
+          <div class="score"><span class="muted">Top-1 accuracy</span><b id="score"></b><span class="muted" id="note" aria-live="polite"></span></div>
+          <div class="plot" id="plot"></div>
+        </div>
+        <p class="muted small" id="lab-foot"></p>
+      </div>
+    </section>
+
+    <section class="wrap" id="design">
+      <h2>How it works</h2>
+      <figure class="fig">
+        <div class="scroll">
+        <svg class="dg" viewBox="0 0 1000 330" role="img" aria-label="The master sends an input to several devices. Each runs its own variant and returns its two best classes. One device has failed, and the master combines the other answers.">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+          <rect class="panel" x="10" y="115" width="150" height="100" rx="8"/><text class="title" x="85" y="158" text-anchor="middle">Input</text><text class="mut" x="85" y="184" text-anchor="middle">one image</text>
+          <g id="dg-rows"></g>
+          <rect class="panel accent" x="740" y="95" width="250" height="140" rx="8"/><text class="title" x="865" y="132" text-anchor="middle">Master</text>
+          <text x="865" y="162" text-anchor="middle">adds up the answers that</text><text x="865" y="186" text-anchor="middle">arrive before the deadline,</text><text x="865" y="210" text-anchor="middle">scaled by variant</text>
+        </svg>
+        </div>
+        <figcaption>Four of the variants. The third device has failed, and the master
+          combines the answers of the others.</figcaption>
+      </figure>
+      <div class="cards">
+        <article class="card"><h3>Complete variants</h3>
+          <p>The variants derive from MobileNetV2. They differ in input resolution and in the size of
+            the last layer, so a slow device can take a small variant and a fast one a large
+            variant.</p></article>
+        <article class="card"><h3>Tiny answers</h3>
+          <p>A device returns its best two classes, which takes 10 bytes for up to 256 classes. The
+            devices do not talk among themselves.</p></article>
+        <article class="card"><h3>A deadline</h3>
+          <p>The master waits until the live devices have answered or the deadline has passed. A
+            device that comes back receives its variant again and joins the next prediction.</p></article>
+      </div>
+      <h3 class="gap">VIP, diverse variants from one teacher</h3>
+      <p>Variants help most when they make different mistakes. In our second paper we cut students
+        out of a larger teacher network and train them with knowledge distillation. We then make
+        the students differ in what they see. Each works on filtered images, on another crop, or
+        with a training set that emphasizes other classes.</p>
+    </section>
+
+    <section class="wrap" id="results">
+      <h2>Results</h2>
+      <p>We rewrote the code of both papers for current TensorFlow and trained the models again,
+        once per dataset, except for ImageNet. The tables show top-1 accuracy in percent from this run, with the
+        published value in brackets.</p>
+      <h3>VP, combined variants</h3>
+      <div class="scroll"><table id="t-vp"><thead><tr><th>Dataset</th><th>Variants</th><th>Combined</th><th>MobileNetV2</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted small">Each variant sends its top two classes. ImageNet uses our weights of
+        March 2023, from a run close to the one in the paper. We did not evaluate the
+        baseline there.</p>
+      <h3 class="gap">VIP, ensembles of ResNet50 students</h3>
+      <div class="scroll"><table id="t-vip"><thead><tr><th>Dataset</th><th>Teacher</th><th>Filter</th><th>Crop</th><th>Class imbalance</th></tr></thead><tbody></tbody></table></div>
+      <h3 class="gap">Losing devices, one after another</h3>
+      <p>We ran the seven ImageNet variants as separate processes on one server and killed them from
+        the largest to the smallest, with 300 images per step. Every image received a prediction.</p>
+      <div class="scroll"><table id="t-faults"><thead><tr><th>Step</th><th>Answers per image</th><th>Top-1</th><th>Median latency</th></tr></thead><tbody></tbody></table></div>
+      <div class="callout">
+        <h3>What does not reproduce</h3>
+        <ul>
+          <li>VIP on CIFAR-100 stays 5 to 8 points below the paper. We also chose the input size and the
+            learning rate of the teacher by comparing with the published numbers.</li>
+          <li>Our MobileNetV2 baseline is stronger than in the VP paper. The combined variants beat the
+            baseline on CIFAR-10 there, and they do not here.</li>
+          <li>The top-m accuracy for k = 1 in the VP paper is too high, because classes tied at a score
+            of zero counted as hits.</li>
+          <li>We did not run Fig. 4 of the VIP paper (ImageNet).</li>
+        </ul>
+        <p>The runtime has been tested with processes and containers on one machine, not yet on
+          separate devices. The <a href="https://github.com/VariantParallelism/variant-parallelism/blob/main/docs/reproduction.md">reproduction notes</a>
+          list all differences.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="demo">
+      <h2>Live demo</h2>
+      <p>The demo starts seven emulated devices on a laptop. A dashboard shows the answer of each
+        device next to the combined prediction, and we can stop, slow down, and restart the
+        devices while images keep coming. It classifies labelled test images, a picture, or the
+        camera.</p>
+      <figure class="fig">
+        <video src="assets/video/demo.mp4" controls muted playsinline preload="metadata" poster="assets/video/demo-poster.jpg"></video>
+        <figcaption>CIFAR-10 test images on five emulated devices, in real time. We slow one device
+          down, stop others, and restart them.</figcaption>
+      </figure>
+      <pre><code>git clone https://github.com/VariantParallelism/demo &amp;&amp; cd demo
+docker compose up        # then open http://localhost:8090</code></pre>
+    </section>
+
+    <section class="wrap" id="code">
+      <h2>Reproduce</h2>
+      <p>One command per paper downloads the datasets, trains and evaluates the models, and draws the
+        figures. A full run on two NVIDIA A40 takes about 12 hours for VP and 6 hours for VIP, and
+        <code>--quick</code> checks the setup in minutes.</p>
+      <pre><code>git clone https://github.com/VariantParallelism/variant-parallelism &amp;&amp; cd variant-parallelism
+./reproduce.sh vp --quick     # check the setup
+./reproduce.sh vp             # Variant Parallelism
+./reproduce.sh vip            # VIP</code></pre>
+      <ul class="repos">
+        <li><a href="https://github.com/VariantParallelism/variant-parallelism">variant-parallelism</a><span>training, evaluation, runtime, results, and trained models</span></li>
+        <li><a href="https://github.com/VariantParallelism/demo">demo</a><span>live demo with emulated devices</span></li>
+      </ul>
+    </section>
+
+    <section class="wrap last" id="cite">
+      <h2>Cite</h2>
+      <p>N. Asadi and M. Goudarzi, <a href="https://doi.org/10.1109/JIOT.2023.3285877">Variant Parallelism:
+        Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices</a>,
+        IEEE Internet of Things Journal, 2024.</p>
+      <div class="bib"><button type="button" class="copy">Copy</button><pre><code>@article{asadi2024variant,
+  author  = {Asadi, Navidreza and Goudarzi, Maziar},
+  title   = {Variant Parallelism: Lightweight Deep Convolutional Models for
+             Distributed Inference on {IoT} Devices},
+  journal = {IEEE Internet of Things Journal},
+  volume  = {11},
+  number  = {1},
+  pages   = {345--352},
+  year    = {2024},
+  doi     = {10.1109/JIOT.2023.3285877}
+}</code></pre></div>
+      <p>N. Asadi, S. Dutta, and W. Kellerer, <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">Variant
+        Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI</a>,
+        IEEE GLOBECOM Workshops, 2025.</p>
+      <div class="bib"><button type="button" class="copy">Copy</button><pre><code>@inproceedings{asadi2025vip,
+  author    = {Asadi, Navidreza and Dutta, Sagnik and Kellerer, Wolfgang},
+  title     = {Variant Generation and Diversity Strategies for Enhanced Variant
+               Parallelism in Edge {AI}},
+  booktitle = {2025 IEEE Globecom Workshops (GC Wkshps)},
+  pages     = {2277--2283},
+  year      = {2025},
+  doi       = {10.1109/GCWkshps68340.2025.11590858}
+}</code></pre></div>
+    </section>
+  </main>
+  <script src="assets/data.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>
