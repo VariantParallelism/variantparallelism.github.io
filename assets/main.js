@@ -127,14 +127,14 @@ document.fonts?.ready.then(plot);
 });
 
 // Not measured by us: https://keras.io/api/applications/, and Table V of the VP paper.
-const KERAS = [71.3, 67.5, "*"];
+const KERAS = [71.3, 67.5];
 
 // ---- tables ------------------------------------------------------------------
 function row(table, cells) {
   const tr = el("tr");
   for (const c of cells) {
     const td = el("td");
-    if (Array.isArray(c)) { td.append(one(c[0]) + (c[2] ?? "")); if (c[1] != null) td.append(" ", el("i", "", `(${one(c[1])})`)); } else td.textContent = c;
+    if (Array.isArray(c)) { td.append(one(c[0])); if (c[1] != null) td.append(" ", el("i", "", `(${one(c[1])})`)); } else td.textContent = c;
     tr.append(td);
   }
   $(table).tBodies[0].append(tr);
