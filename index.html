@@ -46,11 +46,11 @@
       <p class="intro">The usual way to share the work is to cut one network into pieces and give each device
         a piece. The devices then have to exchange large intermediate results over Wi-Fi, and the
         prediction stops as soon as someone unplugs the speaker.</p>
-      <p class="intro">We give every device a small but complete variant of the network instead. Each one looks
-        at the input on its own and returns its best guesses in about 10 bytes, and a master
-        combines the answers that arrive in time. A variant has less than a sixth of the parameters
-        of MobileNetV2. On CIFAR-10, five variants together reach 95.8 % accuracy, about one point
-        below the full MobileNetV2, and they stay at roughly 95 % when any two of them are lost.</p>
+      <p class="intro">We give every device a small but complete variant of the network instead. Each one sends
+        its best guesses in about 10 bytes, and a master combines those that arrive in time. On
+        seven image classification tasks, the combined accuracy is comparable to MobileNetV2
+        (at most 2.5 points lower), while a single variant runs up to 13 times faster. Even if all
+        devices but one miss the deadline, the home still gets a prediction.</p>
       <p class="buttons">
         <a class="button primary" href="https://doi.org/10.1109/JIOT.2023.3285877">VP paper, IoT-J 2024</a>
         <a class="button primary" href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">VIP paper, GLOBECOM Workshops 2025</a>
