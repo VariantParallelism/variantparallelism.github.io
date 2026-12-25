@@ -126,17 +126,20 @@ document.fonts?.ready.then(plot);
     svg("text", { class: "mut", x: 516, y: i === 3 ? m + 24 : m - 9 }, "top two classes"));
 });
 
+// Not measured by us: https://keras.io/api/applications/, and Table V of the VP paper.
+const KERAS = [71.3, 67.5, "*"];
+
 // ---- tables ------------------------------------------------------------------
 function row(table, cells) {
   const tr = el("tr");
   for (const c of cells) {
     const td = el("td");
-    if (Array.isArray(c)) { td.append(one(c[0])); if (c[1] != null) td.append(" ", el("i", "", `(${one(c[1])})`)); } else td.textContent = c;
+    if (Array.isArray(c)) { td.append(one(c[0]) + (c[2] ?? "")); if (c[1] != null) td.append(" ", el("i", "", `(${one(c[1])})`)); } else td.textContent = c;
     tr.append(td);
   }
   $(table).tBodies[0].append(tr);
 }
-for (const [d, v] of Object.entries(DATA.vp)) row("t-vp", [d, v.variants.length, [v.combined, v.paper], v.baseline ? [v.baseline, v.baselinePaper] : "not evaluated"]);
+for (const [d, v] of Object.entries(DATA.vp)) row("t-vp", [d, v.variants.length, [v.combined, v.paper], v.baseline ? [v.baseline, v.baselinePaper] : KERAS]);
 for (const [d, v] of Object.entries(DATA.vip)) row("t-vip", [d, v.teacher, v.filter, v.crop, v.imbalance]);
 const cap = (s) => (s[0].toUpperCase() + s.slice(1)).replace("nodes", "devices").replace(/[Vv]im(\d)/, "Vim$1");
 for (const f of DATA.faults) row("t-faults", [cap(f.phase), f.answers, `${one(f.top1)} %`, `${one(f.p50)} ms`]);
