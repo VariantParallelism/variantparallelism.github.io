@@ -120,7 +120,7 @@ p code { padding: 1px 6px; border-radius: 5px; background: color-mix(in srgb, va
 .repos .icon { margin-right: 8px; vertical-align: -3px; }
 .badges { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; padding: 0; }
 .badges li { --c: #1c39bb; }
-.badges li:nth-child(2) { --c: #00a693; }
+.badges li:nth-child(2) { --c: #cc3333; }
 .badges li:nth-child(3) { --c: #ca910d; }
 .badges a { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 7px; border: 1.5px solid var(--c); border-radius: 99px; background: color-mix(in srgb, var(--c) 16%, var(--bg)); color: var(--text); font-size: 15px; text-decoration: none; }
 .badges a::before { content: "✓"; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--c); color: #fff; font: 700 13px sans-serif; }
