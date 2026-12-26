@@ -1,3 +1,5 @@
+<p align="center"><a href="https://variantparallelism.github.io"><img src="assets/favicon.svg" width="96" alt="Variant Parallelism"></a></p>
+
 # variantparallelism.github.io
 
 [Project page](https://variantparallelism.github.io) of
