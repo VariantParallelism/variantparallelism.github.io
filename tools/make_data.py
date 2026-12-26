@@ -4,6 +4,7 @@ repository. The tables are plain HTML, because many crawlers do not run JavaScri
     python tools/make_data.py ../variant-parallelism/results
 """
 import datetime
+import hashlib
 import json
 import re
 import sys
@@ -86,6 +87,10 @@ for name, rows in TABLES.items():
     page = re.sub(pattern, lambda m, c=cells: m[1] + m[2] + m[3] + c + m[5], page, flags=re.DOTALL)
     markdown[name] = "\n".join("| " + " | ".join(map(str, row)) + " |"
                                for row in [head, ["---"] * len(head), *rows])
+# A version in the links, so that browsers do not combine a new page with old files from their cache.
+for name in ("style.css", "data.js", "main.js"):
+    digest = hashlib.sha256((site / "assets" / name).read_bytes()).hexdigest()[:8]
+    page = re.sub(rf'"assets/{re.escape(name)}[^"]*"', f'"assets/{name}?v={digest}"', page)
 (site / "index.html").write_text(page)
 llms = (Path(__file__).parent / "llms.template.txt").read_text()
 for name, table in markdown.items():

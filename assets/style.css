@@ -43,7 +43,8 @@ p { margin: 0 0 14px; }
 .hero .intro { font-size: 20px; color: var(--muted); }
 main p, .hero .intro, figcaption { text-align: justify; hyphens: auto; }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
-.button { padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); text-decoration: none; font-size: 17px; }
+.icon { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); text-decoration: none; font-size: 17px; }
 .button:hover { border-color: var(--muted); }
 .button.primary { background: var(--button); border-color: var(--button); color: #fff; }
 
@@ -109,11 +110,12 @@ pre { background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1p
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
 p code { padding: 1px 6px; border-radius: 5px; background: color-mix(in srgb, var(--accent) 16%, transparent); white-space: nowrap; }
 .bib { position: relative; margin-bottom: 26px; }
-.copy { position: absolute; top: 10px; right: 10px; border-radius: 8px; }
+.copy { display: inline-flex; align-items: center; gap: 7px; position: absolute; top: 10px; right: 10px; border-radius: 8px; }
 .repos { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .repos li { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .repos a { font-weight: 700; min-width: 200px; }
 .repos span { color: var(--muted); }
+.repos .icon { margin-right: 8px; vertical-align: -3px; }
 .footbar { margin-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 .footbar .wrap { display: flex; flex-wrap: wrap; gap: 6px 26px; padding-top: 18px; padding-bottom: 18px; }
 .footbar .site { margin-left: auto; }

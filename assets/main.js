@@ -215,8 +215,9 @@ theme.onclick = () => {
 };
 label();
 for (const b of document.querySelectorAll(".copy")) {
+  const show = (icon, text) => { b.querySelector("use").setAttribute("href", `#i-${icon}`); b.querySelector("span").textContent = text; };
   b.onclick = async () => {
-    try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = "Copied"; } catch (e) { b.textContent = "Not possible"; }
-    setTimeout(() => { b.textContent = "Copy"; }, 1500);
+    try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); show("check", "Copied"); } catch (e) { show("copy", "Not possible"); }
+    setTimeout(() => show("copy", "Copy"), 1500);
   };
 }

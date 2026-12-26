@@ -110,7 +110,7 @@
   {
    "@type": "VideoObject",
    "name": "Variant Parallelism live demo",
-   "description": "Five emulated devices and a base model classify CIFAR-10 test images. Devices are stopped, restarted, and slowed down while predictions continue.",
+   "description": "Seven emulated devices and a base model classify Food-101 test images. Devices are stopped, restarted, and slowed down while predictions continue.",
    "thumbnailUrl": "https://variantparallelism.github.io/assets/video/demo-poster.jpg",
    "contentUrl": "https://variantparallelism.github.io/assets/video/demo.mp4",
    "uploadDate": "2026-12-26",
@@ -121,9 +121,10 @@
   </script>
   <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=6c0c1863">
 </head>
 <body>
+  <svg hidden aria-hidden="true"><symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></symbol><symbol id="i-demo" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></symbol></svg>
   <div class="topbar" id="topbar">
     <div class="wrap bar">
       <nav class="nav" aria-label="Sections">
@@ -161,10 +162,10 @@
         A single variant runs up to 13 times faster than the base model, and the combined accuracy is
         comparable to it on seven image classification tasks. Even if all devices but one miss the deadline, the home still gets a prediction.</p>
       <p class="buttons">
-        <a class="button primary" href="https://doi.org/10.1109/JIOT.2023.3285877">VP paper, IEEE Internet of Things Journal 2024</a>
-        <a class="button primary" href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">VIP paper, Globecom 2025</a>
-        <a class="button" href="https://github.com/VariantParallelism/variant-parallelism">Code and artifact</a>
-        <a class="button" href="https://github.com/VariantParallelism/demo">Live demo</a>
+        <a class="button primary" href="https://doi.org/10.1109/JIOT.2023.3285877"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>VP paper, IEEE Internet of Things Journal 2024</a>
+        <a class="button primary" href="https://doi.org/10.1109/GCWkshps68340.2025.11590858"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>VIP paper, Globecom 2025</a>
+        <a class="button" href="https://github.com/VariantParallelism/variant-parallelism"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code and artifact</a>
+        <a class="button" href="https://github.com/VariantParallelism/demo"><svg class="icon" aria-hidden="true"><use href="#i-demo"/></svg>Live demo</a>
       </p>
     </div>
   </header>
@@ -266,8 +267,9 @@
         own pictures or the camera.</p>
       <figure class="fig">
         <video src="assets/video/demo.mp4" controls muted playsinline preload="metadata" poster="assets/video/demo-poster.jpg"></video>
-        <figcaption>CIFAR-10 test images on five emulated devices and the base model, in real time. We
-          stop the two largest variants and the base model, restart them, and slow one device down.</figcaption>
+        <figcaption>Food-101 on seven emulated devices and the base model, in real time. We stop the two
+          largest variants and the base model, restart them, and slow one device down. The input is blurred
+          because the photos are not ours to publish.</figcaption>
       </figure>
       <pre><code>git clone https://github.com/VariantParallelism/demo &amp;&amp; cd demo
 docker compose up        # then open http://localhost:8090</code></pre>
@@ -291,8 +293,8 @@ docker compose up        # then open http://localhost:8090</code></pre>
         GPU with 9 GB of memory and support for CUDA 12, 12 GB of main memory, and up to 25 GB of disk space
         per dataset. Redrawing the figures from our results needs Python 3.12 alone.</p>
       <ul class="repos">
-        <li><a href="https://github.com/VariantParallelism/variant-parallelism">variant-parallelism</a><span>training, evaluation, runtime, results, and trained models</span></li>
-        <li><a href="https://github.com/VariantParallelism/demo">demo</a><span>live demo with emulated devices</span></li>
+        <li><a href="https://github.com/VariantParallelism/variant-parallelism"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>variant-parallelism</a><span>training, evaluation, runtime, results, and trained models</span></li>
+        <li><a href="https://github.com/VariantParallelism/demo"><svg class="icon" aria-hidden="true"><use href="#i-demo"/></svg>demo</a><span>live demo with emulated devices</span></li>
       </ul>
     </section>
 
@@ -301,7 +303,7 @@ docker compose up        # then open http://localhost:8090</code></pre>
       <p>Navidreza Asadi and Maziar Goudarzi, <a href="https://doi.org/10.1109/JIOT.2023.3285877">Variant Parallelism:
         Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices</a>,
         IEEE Internet of Things Journal, 2024.</p>
-      <div class="bib"><button type="button" class="copy">Copy</button><pre><code>@article{asadi2024variant,
+      <div class="bib"><button type="button" class="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button><pre><code>@article{asadi2024variant,
   author  = {Asadi, Navidreza and Goudarzi, Maziar},
   title   = {Variant Parallelism: Lightweight Deep Convolutional Models for
              Distributed Inference on {IoT} Devices},
@@ -315,7 +317,7 @@ docker compose up        # then open http://localhost:8090</code></pre>
       <p>Navidreza Asadi, Sagnik Dutta, and Wolfgang Kellerer, <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">Variant
         Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI</a>,
         IEEE Globecom Workshops, 2025.</p>
-      <div class="bib"><button type="button" class="copy">Copy</button><pre><code>@inproceedings{asadi2025vip,
+      <div class="bib"><button type="button" class="copy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button><pre><code>@inproceedings{asadi2025vip,
   author    = {Asadi, Navidreza and Dutta, Sagnik and Kellerer, Wolfgang},
   title     = {Variant Generation and Diversity Strategies for Enhanced Variant
                Parallelism in Edge {AI}},
@@ -334,7 +336,7 @@ docker compose up        # then open http://localhost:8090</code></pre>
       <a class="site" href="https://asadi.io">asadi.io</a>
     </div>
   </footer>
-  <script src="assets/data.js"></script>
-  <script src="assets/main.js"></script>
+  <script src="assets/data.js?v=e15b281f"></script>
+  <script src="assets/main.js?v=5320d7b9"></script>
 </body>
 </html>
