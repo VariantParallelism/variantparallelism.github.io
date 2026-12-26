@@ -114,14 +114,14 @@
    "thumbnailUrl": "https://variantparallelism.github.io/assets/video/demo-poster.jpg",
    "contentUrl": "https://variantparallelism.github.io/assets/video/demo.mp4",
    "uploadDate": "2026-12-26",
-   "duration": "PT28S"
+   "duration": "PT26S"
   }
  ]
 }
   </script>
   <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/style.css?v=6c0c1863">
+  <link rel="stylesheet" href="assets/style.css?v=4b39d2b0">
 </head>
 <body>
   <svg hidden aria-hidden="true"><symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></symbol><symbol id="i-demo" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></symbol></svg>
@@ -266,10 +266,14 @@
         coming in, and the dashboard shows what happens to speed and accuracy. The ImageNet models also accept your
         own pictures or the camera.</p>
       <figure class="fig">
-        <video src="assets/video/demo.mp4" controls muted playsinline preload="metadata" poster="assets/video/demo-poster.jpg"></video>
+        <video id="video" src="assets/video/demo-small.mp4" width="2310" height="1934" controls muted playsinline preload="none" poster="assets/video/demo-poster.jpg"></video>
+        <div class="tabs quality" id="quality" role="group" aria-label="Video quality" hidden>
+          <button type="button" value="demo.mp4">High quality, 7 MB</button>
+          <button type="button" value="demo-small.mp4">Small, 2 MB</button>
+        </div>
         <figcaption>Food-101 on seven emulated devices and the base model, in real time. We stop the two
-          largest variants and the base model, restart them, and slow one device down. The input is blurred
-          because the photos are not ours to publish.</figcaption>
+          largest variants and the base model, restart them, and slow one device down. The photos come from the
+          <a href="https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/">Food-101 dataset</a> by Bossard et al.</figcaption>
       </figure>
       <pre><code>git clone https://github.com/VariantParallelism/demo &amp;&amp; cd demo
 docker compose up        # then open http://localhost:8090</code></pre>
@@ -337,6 +341,6 @@ docker compose up        # then open http://localhost:8090</code></pre>
     </div>
   </footer>
   <script src="assets/data.js?v=9510e9c9"></script>
-  <script src="assets/main.js?v=c75dcfb4"></script>
+  <script src="assets/main.js?v=21c89ee9"></script>
 </body>
 </html>

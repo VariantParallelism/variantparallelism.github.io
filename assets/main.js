@@ -201,6 +201,33 @@ function topk() {
     svg("text", { class: "mut", x: 516, y: i === 3 ? m + 24 : m - 9 }, "top k classes"));
 });
 
+// ---- video -------------------------------------------------------------------
+// Start with the quality that fits the screen and the connection. Go down to the small file after
+// a wait of four seconds or a second interruption, unless the visitor has chosen a quality.
+const video = $("video"), quality = [...$("quality").children];
+let chosen = false, stalls = 0, timer;
+function setQuality(file) {
+  for (const b of quality) b.setAttribute("aria-pressed", b.value === file);
+  if (video.getAttribute("src").endsWith(`/${file}`)) return;
+  const at = video.currentTime, playing = !video.paused;
+  video.src = `assets/video/${file}`;
+  stalls = 0;
+  if (at) video.addEventListener("loadedmetadata", () => { video.currentTime = at; }, { once: true });
+  if (playing) video.play().catch(() => {});
+}
+for (const b of quality) b.onclick = () => { chosen = true; setQuality(b.value); };
+const stepDown = () => { if (!chosen) setQuality("demo-small.mp4"); };
+video.addEventListener("waiting", () => {
+  if (video.seeking) return;
+  clearTimeout(timer);
+  timer = setTimeout(stepDown, 4000);
+  if (video.currentTime > 0 && ++stalls === 2) stepDown();
+});
+for (const e of ["playing", "pause"]) video.addEventListener(e, () => clearTimeout(timer));
+const net = navigator.connection, slow = net && (net.saveData || net.downlink < 3 || /2g|3g/.test(net.effectiveType));
+setQuality(slow || video.clientWidth * devicePixelRatio < 1120 ? "demo-small.mp4" : "demo.mp4");
+$("quality").hidden = false;
+
 // ---- page --------------------------------------------------------------------
 const bar = $("topbar"), menu = $("menu"), theme = $("theme"), root = document.documentElement;
 const setMenu = (open) => { bar.classList.toggle("open", open); menu.setAttribute("aria-expanded", open); menu.setAttribute("aria-label", open ? "Close the menu" : "Open the menu"); };
