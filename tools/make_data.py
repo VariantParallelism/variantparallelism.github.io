@@ -43,7 +43,17 @@ for title, run in RUNS[:2]:
 faults = [{"phase": f["phase"], "answers": f["answers"], "top1": r(f["top1"], 1),
            "p50": r(f["p50_ms"], 1), "unanswered": f["unanswered"]}
           for f in load("faults-imagenet.json")]
+macs = {m["name"]: m["macs"] for m in load("model-sizes.json")["vp"]}
+ms = {v["name"]: v["median_ms"] for f in ("bench-food101.json", "bench-food101-baseline.json")
+      for v in load(f)["variants"]}
+speed = {v: r(ms["mobilenetv2"] / t, 1) for v, t in ms.items()}
+work = {v: r(macs["mobilenetv2"] / m, 1) for v, m in macs.items()}
+sweep = {k: [r(v["top1"]), v["bytes_per_node"]]
+         for k, v in load("vp-food101/report.json")["k_sweep"].items() if int(k) < 101}
+# Output of three variants for one test image, from the exported models.
+example = json.loads((Path(__file__).parent / "example.json").read_text())
 out = Path(__file__).parent.parent / "assets" / "data.js"
-body = json.dumps({"vp": vp, "vip": vip, "faults": faults}, separators=(",", ":"))
+body = json.dumps({"vp": vp, "vip": vip, "faults": faults, "speed": speed, "work": work,
+                   "sweep": sweep, "example": example}, separators=(",", ":"))
 out.write_text(f"// Written by tools/make_data.py from variant-parallelism/results.\nconst DATA = {body};\n")
 print(out)

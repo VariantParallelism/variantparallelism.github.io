@@ -18,6 +18,11 @@ const one = (x) => x.toFixed(1);
 // ---- interactive figure -----------------------------------------------------
 let name = "Food-101", on;
 const names = (key) => key.split("+").map((v) => v.replace(/^v(im)?/, "V$1")).join(", ");
+const timed = () => DATA.vp[name].variants[0] in DATA.speed;      // we did not time the ImageNet variants
+const gain = (v) => (timed() ? DATA.speed : DATA.work)[v];
+const factor = (v) => `${one(gain(v))}× ${timed() ? "faster" : "less work"}`;
+const slowest = (key) => key.split("+").at(-1);
+let bySpeed = true;
 const current = () => DATA.vp[name].variants.filter((_, i) => on[i]).join("+");
 
 function pick(dataset) {
@@ -34,7 +39,7 @@ function pick(dataset) {
   $("devices").replaceChildren(...DATA.vp[name].variants.map((v, i) => {
     const b = el("button", "device");
     b.type = "button";
-    b.append(el("b", "", names(v)), el("span", "", `${RES[i]} px input`), el("span", "", `${one(DATA.vp[name].subsets[v])} % alone`), el("span", "st"));
+    b.append(el("b", "", names(v)), el("span", "", `${RES[i]} px input`), el("span", "", factor(v)), el("span", "", `${one(DATA.vp[name].subsets[v])} % alone`), el("span", "st"));
     b.onclick = () => { on[i] = !on[i]; update(); };
     return b;
   }));
@@ -48,11 +53,22 @@ function update() {
   });
   $("score").textContent = n ? `${one(d.subsets[key])} %` : "no answer";
   $("score").classList.toggle("none", !n);
+  $("speed-name").textContent = timed() ? "Speedup over MobileNetV2" : "Less computation than MobileNetV2";
+  $("speed").textContent = n ? `${one(gain(slowest(key)))}×` : "-";
+  $("speed-note").textContent = n ? `set by ${names(slowest(key))}, the slowest device` : "";
+  $("view").replaceChildren(...[["Accuracy and speed", true], ["Accuracy and number of devices", false]].map(([text, v]) => {
+    const b = el("button", "", text);
+    b.type = "button";
+    b.setAttribute("aria-pressed", v === bySpeed);
+    b.onclick = () => { bySpeed = v; update(); $("view").children[v ? 0 : 1].focus(); };
+    return b;
+  }));
   const lost = d.combined - (d.subsets[key] ?? 0);
   $("note").textContent = !n ? "Connect one device to get a prediction."
     : n === on.length ? `all ${n} devices answer`
     : `${n} of ${on.length} devices, ${lost >= 0 ? `${one(lost)} points below` : `${one(-lost)} points above`} all of them`;
-  $("lab-foot").textContent = `Each dot is one of the ${Object.keys(d.subsets).length} combinations of variants, measured with our Keras models and the top two classes per device. Select a dot to see its combination.` +
+  $("lab-foot").textContent = `Each dot is one of the ${Object.keys(d.subsets).length} combinations of variants, measured on the full test set. Select a dot to see its combination.` +
+    (timed() ? " We timed the Food-101 variants on one CPU core." : " We compare the multiplications here, because we did not time these variants.") +
     (d.baseline ? " The dashed line is one device with MobileNetV2. It gives no answer when that device fails." : "");
   plot();
 }
@@ -61,21 +77,23 @@ function plot() {
   const values = Object.values(d.subsets).concat(d.baseline ?? []);
   const lo = Math.min(...values), hi = Math.max(...values);
   const step = [0.1, 0.2, 0.5, 1, 2, 5, 10].find((s) => (hi - lo) / s <= 5);
-  const y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step, N = on.length;
+  const y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step, N = on.length + (bySpeed ? 1 : 0);
   const x = (n) => L + (n - .5) * (W - L - R) / N, y = (v) => T + (y1 - v) / (y1 - y0) * (H - T - B);
   const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": `Accuracy on ${name} by number of devices that answer. All devices together reach ${one(d.combined)} percent.` });
   for (let i = 0; i <= Math.round((y1 - y0) / step); i++) {
     const v = y0 + i * step;
     s.append(svg("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }), svg("text", { x: L - 8, y: y(v) + 5, "text-anchor": "end" }, v.toFixed(step < 1 ? 1 : 0)));
   }
-  s.append(svg("text", { x: L, y: 12 }, "Top-1 accuracy (%)"), svg("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle" }, "devices that answer"));
-  for (let n = 1; n <= N; n++) s.append(svg("text", { x: x(n), y: H - 23, "text-anchor": "middle" }, n));
+  s.append(svg("text", { x: L, y: 12 }, "Top-1 accuracy (%)"), svg("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle" }, !bySpeed ? "devices that answer" : timed() ? "speedup, set by the slowest device" : "times less computation, set by the largest variant"));
+  const ticks = bySpeed ? ["1×", ...[...d.variants].reverse().map((v) => `${one(gain(v))}×`)] : on.map((_, i) => i + 1);
+  ticks.forEach((t, i) => s.append(svg("text", { x: x(i + 1), y: H - 23, "text-anchor": "middle" }, t)));
   if (d.baseline) {
     s.append(svg("line", { class: "base", x1: L, x2: W - R, y1: y(d.baseline), y2: y(d.baseline) }),
-      svg("text", { x: L + 6, y: y(d.baseline) + (y(d.baseline) < T + 14 ? 17 : -6) }, `MobileNetV2 ${one(d.baseline)}`));
+      svg("text", { x: bySpeed ? x(1) + 12 : L + 6, y: y(d.baseline) + (y(d.baseline) < T + 14 ? 17 : -6) }, `MobileNetV2 ${one(d.baseline)}`));
+    if (bySpeed) s.append(svg("rect", { class: "basedot", x: x(1) - 5, y: y(d.baseline) - 5, width: 10, height: 10, transform: `rotate(45 ${x(1)} ${y(d.baseline)})` }));
   }
   const groups = {}, points = [];
-  for (const k of Object.keys(d.subsets)) (groups[k.split("+").length] ??= []).push(k);
+  for (const k of Object.keys(d.subsets)) (groups[bySpeed ? N - d.variants.indexOf(slowest(k)) : k.split("+").length] ??= []).push(k);
   for (const [n, keys] of Object.entries(groups)) {
     const spread = Math.min(46, (W - L - R) / N * .62);
     keys.forEach((k, i) => points.push({ k, x: x(+n) + (keys.length > 1 ? (i / (keys.length - 1) - .5) * spread : 0), y: y(d.subsets[k]) }));
@@ -98,7 +116,7 @@ function plot() {
     s.style.cursor = p ? "pointer" : "";
     if (!p) return;
     ring.setAttribute("cx", p.x); ring.setAttribute("cy", p.y);
-    tip.replaceChildren(el("b", "", `${one(d.subsets[p.k])} %`), document.createTextNode(names(p.k)));
+    tip.replaceChildren(el("b", "", `${one(d.subsets[p.k])} %`), document.createTextNode(`${names(p.k)}, ${factor(slowest(p.k))}`));
     tip.style.left = `${Math.max(0, Math.min(p.x + 12, W - tip.offsetWidth))}px`;
     tip.style.top = `${p.y > H / 2 ? p.y - tip.offsetHeight - 12 : p.y + 14}px`;
   });
@@ -111,8 +129,65 @@ function plot() {
 }
 pick(name);
 let width = innerWidth;
-addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; plot(); } });
-document.fonts?.ready.then(plot);
+addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; plot(); topk(); speeds(); } });
+document.fonts?.ready.then(() => { plot(); topk(); speeds(); });
+
+// ---- vertical bars -------------------------------------------------------------
+function bars(box, label, items, { H, B, max, turn }) {
+  const W = Math.max(160, box.clientWidth), T = 24, step = W / items.length, w = Math.min(46, step * .6);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": label });
+  s.append(svg("line", { class: "grid", x1: 0, x2: W, y1: H - B, y2: H - B }));
+  items.forEach(({ name: n, value, text, cls }, i) => {
+    const x = (i + .5) * step, h = value / max * (H - T - B);
+    s.append(svg("rect", { class: cls, x: x - w / 2, y: H - B - h, width: w, height: h, rx: Math.min(3, h / 2) }));
+    if (text) s.append(svg("text", { class: "val", x, y: H - B - h - 6, "text-anchor": "middle" }, text));
+    s.append(turn ? svg("text", { x: x + 5, y: H - B + 14, "text-anchor": "end", transform: `rotate(-45 ${x + 5} ${H - B + 14})` }, n)
+      : svg("text", { x, y: H - B + 19, "text-anchor": "middle" }, n));
+  });
+  box.replaceChildren(s);
+}
+function speeds() {
+  const all = Object.entries(DATA.speed).sort((a, b) => a[1] - b[1]);
+  bars($("speed-plot"), "Speedup of each variant over MobileNetV2", all.map(([v, x]) => ({
+    name: v === "mobilenetv2" ? "Base" : names(v), value: x, text: `${one(x)}×`, cls: v === "mobilenetv2" ? "rest" : "sent" })), { H: 230, B: 28, max: all.at(-1)[1] });
+}
+
+// ---- top k -----------------------------------------------------------------------
+let k = 2;
+function topk() {
+  const ex = DATA.example, short = ex.classes.map((c) => c.replace("french onion", "onion")), ks = Object.keys(DATA.sweep), panels = [];
+  $("ks").replaceChildren(...[1, 2, 5, 10].map((n) => {
+    const b = el("button", "", `k = ${n}`);
+    b.type = "button";
+    b.setAttribute("aria-pressed", n === k);
+    b.onclick = () => { k = n; topk(); [...$("ks").children].find((x) => x.textContent === `k = ${n}`).focus(); };
+    return b;
+  }));
+  // With k = 1 a device sends the class without a score, and the requester counts it as 1.
+  const sent = (d, i) => d.rank[i] >= k ? 0 : k === 1 ? 1 : d.p[i];
+  const total = ex.devices.reduce((a, d) => a + d.weight * (k === 1 ? 1 : d.sum[k]), 0);
+  const sum = ex.classes.map((_, i) => ex.devices.reduce((a, d) => a + d.weight * sent(d, i), 0) / total);
+  for (const d of ex.devices) panels.push([`Variant ${names(d.variant)}`, `weight ${d.weight}`, short.map((c, i) => ({ name: c, value: d.p[i], text: d.rank[i] < k ? (k === 1 ? "sent" : `${Math.round(d.p[i] * 100)} %`) : "", cls: d.rank[i] < k ? "sent" : "rest" }))]);
+  const best = Math.max(...sum);
+  panels.push(["Requester", "weighted sum", short.map((c, i) => ({ name: c, value: sum[i], text: sum[i] > 0 ? `${Math.round(sum[i] * 100)} %` : "", cls: sum[i] === best ? "sent" : "some" }))]);
+  $("topk").replaceChildren(...panels.map(([title, note], i) => {
+    const p = el("div", i === 3 ? "pane sum" : "pane");
+    p.append(el("b", "", title), el("span", "muted", note), el("div", "plot"));
+    return p;
+  }));
+  panels.forEach(([title, , items], i) => bars($("topk").children[i].lastChild, `${title}: scores of six classes`, items, { H: 205, B: 82, max: 1, turn: true }));
+  const [top1, bytes] = DATA.sweep[k];
+  $("k-bytes").textContent = bytes === 1 ? "1 byte" : `${bytes} bytes`;
+  $("k-note").textContent = `${one(top1)} % accuracy with all seven variants`;
+  const box = $("k-plot"), W = Math.max(260, box.clientWidth), H = 190, L = 44, T = 26, B = 44, lo = 78, hi = 81;
+  const x = (i) => L + (i + .5) * (W - L - 8) / ks.length, y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Accuracy on Food-101 for different k. It is almost constant from k = 2 on." });
+  for (let v = lo; v <= hi; v++) s.append(svg("line", { class: "grid", x1: L, x2: W - 8, y1: y(v), y2: y(v) }), svg("text", { x: L - 8, y: y(v) + 5, "text-anchor": "end" }, v));
+  s.append(svg("text", { x: L, y: 12 }, "Top-1 accuracy (%)"), svg("text", { x: (L + W - 8) / 2, y: H - 4, "text-anchor": "middle" }, "k, classes that a device sends"),
+    svg("polyline", { class: "curve", points: ks.map((n, i) => `${x(i)},${y(DATA.sweep[n][0])}`).join(" ") }));
+  ks.forEach((n, i) => s.append(svg("circle", { class: +n === k ? "on" : "c", cx: x(i), cy: y(DATA.sweep[n][0]), r: +n === k ? 8 : 4 }), svg("text", { x: x(i), y: H - 23, "text-anchor": "middle" }, n)));
+  box.replaceChildren(s);
+}
 
 // ---- diagram -----------------------------------------------------------------
 [["V1", 96], ["V3", 160], ["V5", 224], ["V7", 320]].forEach(([v, px], i) => {
@@ -123,24 +198,23 @@ document.fonts?.ready.then(plot);
     svg("text", { class: "mut", x: 310, y: y + 51 }, lost ? "device failed" : `${px} x ${px} pixels`));
   if (lost) return;
   g.append(svg("path", { class: "flow", d: `M502,${m} C620,${m} 640,${to} 736,${to}`, "marker-end": "url(#arr)" }),
-    svg("text", { class: "mut", x: 516, y: i === 3 ? m + 24 : m - 9 }, "top two classes"));
+    svg("text", { class: "mut", x: 516, y: i === 3 ? m + 24 : m - 9 }, "top k classes"));
 });
 
-// Not measured by us: https://keras.io/api/applications/, and Table V of the VP paper.
-const KERAS = [71.3, 67.5];
+const KERAS = 71.3;   // not measured by us: https://keras.io/api/applications/
 
 // ---- tables ------------------------------------------------------------------
 function row(table, cells) {
   const tr = el("tr");
   for (const c of cells) {
     const td = el("td");
-    if (Array.isArray(c)) { td.append(one(c[0])); if (c[1] != null) td.append(" ", el("i", "", `(${one(c[1])})`)); } else td.textContent = c;
+    td.textContent = c;
     tr.append(td);
   }
   $(table).tBodies[0].append(tr);
 }
-for (const [d, v] of Object.entries(DATA.vp)) row("t-vp", [d, v.variants.length, [v.combined, v.paper], v.baseline ? [v.baseline, v.baselinePaper] : KERAS]);
-for (const [d, v] of Object.entries(DATA.vip)) row("t-vip", [d, v.teacher, v.filter, v.crop, v.imbalance]);
+for (const [d, v] of Object.entries(DATA.vp)) row("t-vp", [d, v.variants.length, one(v.combined), one(v.baseline ?? KERAS)]);
+for (const [d, v] of Object.entries(DATA.vip)) row("t-vip", [d, ...[v.teacher, v.filter, v.crop, v.imbalance].map((x) => one(x[0]))]);
 const cap = (s) => (s[0].toUpperCase() + s.slice(1)).replace("nodes", "devices").replace(/[Vv]im(\d)/, "Vim$1");
 for (const f of DATA.faults) row("t-faults", [cap(f.phase), f.answers, `${one(f.top1)} %`, `${one(f.p50)} ms`]);
 

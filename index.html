@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Variant Parallelism</title>
-  <meta name="description" content="Every device runs a complete, lightweight variant of a neural network. A master combines the answers that arrive in time, so the system keeps answering when devices fail.">
+  <meta name="description" content="Every device runs a complete, lightweight variant of a neural network. A requester combines the answers that arrive in time, so the system keeps answering when devices fail.">
   <meta name="author" content="Navidreza Asadi">
   <meta property="og:title" content="Variant Parallelism">
-  <meta property="og:description" content="Distributed inference that keeps answering when devices fail.">
+  <meta property="og:description" content="Fast distributed inference that keeps answering when devices fail.">
   <meta property="og:url" content="https://variantparallelism.github.io">
   <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -37,7 +37,7 @@
   <header class="hero" id="top">
     <div class="wrap">
       <h1>Variant Parallelism</h1>
-      <p class="lead">Distributed inference that keeps answering when devices fail</p>
+      <p class="lead">Fast distributed inference that keeps answering when devices fail</p>
       <p class="authors"><span>VP paper</span> <b>Navidreza Asadi</b>, Maziar Goudarzi<br>
         <span>VIP paper</span> <b>Navidreza Asadi</b>, Sagnik Dutta, Wolfgang Kellerer</p>
       <p class="intro">A smart home is full of small computers. The speaker, the TV, the cameras, and the
@@ -47,13 +47,12 @@
         a piece. The devices then have to exchange large intermediate results over Wi-Fi, and the
         prediction stops as soon as someone unplugs the speaker.</p>
       <p class="intro">We give every device a small but complete variant of the network instead. Each one sends
-        its best guesses in about 10 bytes, and a master combines those that arrive in time. On
-        seven image classification tasks, the combined accuracy is comparable to MobileNetV2
-        (at most 2.5 points lower), while a single variant runs up to 13 times faster. Even if all
-        devices but one miss the deadline, the home still gets a prediction.</p>
+        its top k classes in only a few bytes, and the requester combines those that arrive in time.
+        A single variant runs up to 13 times faster than the base model, and the combined accuracy is
+        comparable to it on seven image classification tasks. Even if all devices but one miss the deadline, the home still gets a prediction.</p>
       <p class="buttons">
-        <a class="button primary" href="https://doi.org/10.1109/JIOT.2023.3285877">VP paper, IoT-J 2024</a>
-        <a class="button primary" href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">VIP paper, GLOBECOM Workshops 2025</a>
+        <a class="button primary" href="https://doi.org/10.1109/JIOT.2023.3285877">VP paper, IEEE Internet of Things Journal 2024</a>
+        <a class="button primary" href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">VIP paper, Globecom 2025</a>
         <a class="button" href="https://github.com/VariantParallelism/variant-parallelism">Code and artifact</a>
         <a class="button" href="https://github.com/VariantParallelism/demo">Live demo</a>
       </p>
@@ -62,15 +61,22 @@
 
   <main>
     <section class="wrap" id="try">
-      <h2>Switch devices off</h2>
-      <p>Tap a device to disconnect it. The accuracy below is what we measured on the full test
-        set for exactly the combination of variants that remains.</p>
+      <h2>Trade accuracy for speed</h2>
+      <p>Tap a device to disconnect it. The devices work in parallel, so the slowest one that is
+        connected sets the speed. Without the largest variants the group answers faster and loses
+        some accuracy, and it still answers when a single device is left.</p>
       <div class="lab">
         <div class="tabs" id="tabs" role="group" aria-label="Dataset"></div>
         <div class="devices" id="devices"></div>
         <div class="readout">
-          <div class="score"><span class="muted">Top-1 accuracy</span><b id="score"></b><span class="muted" id="note" aria-live="polite"></span></div>
-          <div class="plot" id="plot"></div>
+          <div>
+            <div class="score"><span class="muted" id="speed-name">Speedup</span><b id="speed"></b><span class="muted" id="speed-note"></span></div>
+            <div class="score"><span class="muted">Top-1 accuracy</span><b id="score"></b><span class="muted" id="note" aria-live="polite"></span></div>
+          </div>
+          <div>
+            <div class="tabs view" id="view" role="group" aria-label="Horizontal axis"></div>
+            <div class="plot" id="plot"></div>
+          </div>
         </div>
         <p class="muted small" id="lab-foot"></p>
       </div>
@@ -80,28 +86,42 @@
       <h2>How it works</h2>
       <figure class="fig">
         <div class="scroll">
-        <svg class="dg" viewBox="0 0 1000 330" role="img" aria-label="The master sends an input to several devices. Each runs its own variant and returns its two best classes. One device has failed, and the master combines the other answers.">
+        <svg class="dg" viewBox="0 0 1000 330" role="img" aria-label="The requester sends an input to several devices. Each runs its own variant and returns its top k classes. One device has failed, and the requester combines the other answers.">
           <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
           <rect class="panel" x="10" y="115" width="150" height="100" rx="8"/><text class="title" x="85" y="158" text-anchor="middle">Input</text><text class="mut" x="85" y="184" text-anchor="middle">one image</text>
           <g id="dg-rows"></g>
-          <rect class="panel accent" x="740" y="95" width="250" height="140" rx="8"/><text class="title" x="865" y="132" text-anchor="middle">Master</text>
+          <rect class="panel accent" x="740" y="95" width="250" height="140" rx="8"/><text class="title" x="865" y="132" text-anchor="middle">Requester</text>
           <text x="865" y="162" text-anchor="middle">adds up the answers that</text><text x="865" y="186" text-anchor="middle">arrive before the deadline,</text><text x="865" y="210" text-anchor="middle">scaled by variant</text>
         </svg>
         </div>
-        <figcaption>Four of the variants. The third device has failed, and the master
+        <figcaption>Four of the variants. The third device has failed, and the requester
           combines the answers of the others.</figcaption>
       </figure>
       <div class="cards">
         <article class="card"><h3>Complete variants</h3>
-          <p>The variants derive from MobileNetV2. They differ in input resolution and in the size of
-            the last layer, so a slow device can take a small variant and a fast one a large
-            variant.</p></article>
+          <p>The variants derive from a base model. They differ in input resolution and in size, so a
+            slow device can take a small variant and a fast one a large variant.</p></article>
         <article class="card"><h3>Tiny answers</h3>
-          <p>A device returns its best two classes, which takes 10 bytes for up to 256 classes. The
-            devices do not talk among themselves.</p></article>
-        <article class="card"><h3>A deadline</h3>
-          <p>The master waits until the live devices have answered or the deadline has passed. A
-            device that comes back receives its variant again and joins the next prediction.</p></article>
+          <p>A device returns its top k classes, which takes only a few bytes. There is no need for
+            intermediate information exchange.</p></article>
+        <article class="card"><h3>Answers on time</h3>
+          <p>The requester sets a time limit and predicts with the answers it has by then. A slow or
+            broken device can lower the accuracy, but it cannot hold up the prediction beyond this limit.</p></article>
+      </div>
+      <h3 class="gap">Choosing the top k classes</h3>
+      <p>A device ranks all classes by its score and sends the k highest. The requester gives large
+        variants more weight and adds up what it receives. Here three devices look at a picture of a
+        french onion soup, and one of them is wrong.</p>
+      <div class="lab">
+        <div class="tabs" id="ks" role="group" aria-label="Number of classes k"></div>
+        <div class="topk" id="topk"></div>
+        <div class="readout">
+          <div class="score"><span class="muted">Size of an answer</span><b id="k-bytes"></b><span class="muted" id="k-note" aria-live="polite"></span></div>
+          <div class="plot" id="k-plot"></div>
+        </div>
+        <p class="muted small">Colored bars are sent, and grey bars stay on the device. We show six of the
+          101 classes. The curve is the accuracy of all variants together on the Food-101 test set. It is
+          almost flat after the first few classes, so a small k is enough.</p>
       </div>
       <h3 class="gap">VIP, diverse variants from one teacher</h3>
       <p>Variants help most when they make different mistakes. In our second paper we cut students
@@ -112,47 +132,53 @@
 
     <section class="wrap" id="results">
       <h2>Results</h2>
-      <p>We rewrote the code of both papers for current TensorFlow and trained the models again,
-        once per dataset, except for ImageNet. The tables show top-1 accuracy in percent from this run, with the
-        published value in brackets.</p>
-      <h3>VP, combined variants</h3>
+      <p>We rewrote the code of both papers for current TensorFlow.
+        The tables show top-1 accuracy in percent.</p>
+      <h3>VP, speed of the variants</h3>
+      <div class="plot" id="speed-plot"></div>
+      <p class="muted small">Speedup over MobileNetV2 as the base model, for the Food-101 models on one CPU core.
+        The variants need between 3 and 31 times fewer multiplications. The devices work in parallel,
+        so the slowest variant in use sets the speed of the group.</p>
+      <h3 class="gap">VP, accuracy of the combined variants</h3>
       <div class="scroll"><table id="t-vp"><thead><tr><th>Dataset</th><th>Variants</th><th>Combined</th><th>MobileNetV2</th></tr></thead><tbody></tbody></table></div>
-      <p class="muted small">Each variant sends its top two classes. ImageNet uses our weights of
-        March 2023, from a run close to the one in the paper. Its
-        baseline of 71.3 is the value that <a href="https://keras.io/api/applications/">Keras</a>
-        publishes for its own MobileNetV2 weights. We did not measure it.</p>
       <h3 class="gap">VIP, ensembles of ResNet50 students</h3>
       <div class="scroll"><table id="t-vip"><thead><tr><th>Dataset</th><th>Teacher</th><th>Filter</th><th>Crop</th><th>Class imbalance</th></tr></thead><tbody></tbody></table></div>
       <h3 class="gap">Losing devices, one after another</h3>
-      <p>We ran the seven ImageNet variants as separate processes on one server and killed them from
-        the largest to the smallest, with 300 images per step. Every image received a prediction.</p>
+      <p>We ran the seven ImageNet variants as separate processes on a single machine and killed them from
+        the largest to the smallest, with 300 images per step. All requests were successfully served.</p>
       <div class="scroll"><table id="t-faults"><thead><tr><th>Step</th><th>Answers per image</th><th>Top-1</th><th>Median latency</th></tr></thead><tbody></tbody></table></div>
     </section>
 
     <section class="wrap" id="demo">
       <h2>Live demo</h2>
-      <p>The demo starts seven emulated devices on a laptop. A dashboard shows the answer of each
-        device next to the combined prediction, and we can stop, slow down, and restart the
-        devices while images keep coming. It classifies labelled test images, a picture, or the
-        camera.</p>
+      <p>The demo starts seven emulated devices on a single machine, and one more with the full
+        MobileNetV2 as the base model. A dashboard compares the two while images keep coming, and we
+        can stop, slow down, and restart the devices. It classifies labelled test images of Food-101
+        and CIFAR-10. With the ImageNet models, it also takes a picture or the camera.</p>
       <figure class="fig">
         <video src="assets/video/demo.mp4" controls muted playsinline preload="metadata" poster="assets/video/demo-poster.jpg"></video>
-        <figcaption>CIFAR-10 test images on five emulated devices, in real time. We slow one device
-          down, stop others, and restart them.</figcaption>
+        <figcaption>CIFAR-10 test images on five emulated devices and the base model, in real time. We
+          stop the two largest variants and the base model, restart them, and slow one device down.</figcaption>
       </figure>
       <pre><code>git clone https://github.com/VariantParallelism/demo &amp;&amp; cd demo
 docker compose up        # then open http://localhost:8090</code></pre>
+      <p class="muted small">Minimum requirements: Docker with Compose v2, an x86_64 or arm64 machine with two
+        CPU cores, 1 GB of free memory, and 1 GB of disk space. A GPU is not needed. The first start needs
+        an internet connection.</p>
     </section>
 
     <section class="wrap" id="code">
       <h2>Reproduce</h2>
       <p>One command per paper downloads the datasets, trains and evaluates the models, and draws the
-        figures. A full run on two NVIDIA A40 takes about 12 hours for VP and 6 hours for VIP, and
+        figures. A full run on a machine with two GPUs takes about 12 hours for VP and 6 hours for VIP, and
         <code>--quick</code> checks the setup in minutes.</p>
       <pre><code>git clone https://github.com/VariantParallelism/variant-parallelism &amp;&amp; cd variant-parallelism
 ./reproduce.sh vp --quick     # check the setup
 ./reproduce.sh vp             # Variant Parallelism
 ./reproduce.sh vip            # VIP</code></pre>
+      <p class="muted small">Minimum requirements for training: Linux on x86_64, Python 3.12 or Docker, one NVIDIA
+        GPU with 9 GB of memory and support for CUDA 12, 12 GB of main memory, and up to 25 GB of disk space
+        per dataset. Redrawing the figures from our results needs Python 3.12 alone.</p>
       <ul class="repos">
         <li><a href="https://github.com/VariantParallelism/variant-parallelism">variant-parallelism</a><span>training, evaluation, runtime, results, and trained models</span></li>
         <li><a href="https://github.com/VariantParallelism/demo">demo</a><span>live demo with emulated devices</span></li>
@@ -177,7 +203,7 @@ docker compose up        # then open http://localhost:8090</code></pre>
 }</code></pre></div>
       <p>Navidreza Asadi, Sagnik Dutta, and Wolfgang Kellerer, <a href="https://doi.org/10.1109/GCWkshps68340.2025.11590858">Variant
         Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI</a>,
-        IEEE GLOBECOM Workshops, 2025.</p>
+        IEEE Globecom Workshops, 2025.</p>
       <div class="bib"><button type="button" class="copy">Copy</button><pre><code>@inproceedings{asadi2025vip,
   author    = {Asadi, Navidreza and Dutta, Sagnik and Kellerer, Wolfgang},
   title     = {Variant Generation and Diversity Strategies for Enhanced Variant
