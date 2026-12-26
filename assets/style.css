@@ -113,6 +113,9 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 .repos li { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .repos a { font-weight: 700; min-width: 200px; }
 .repos span { color: var(--muted); }
+.footbar { margin-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+.footbar .wrap { display: flex; flex-wrap: wrap; gap: 6px 26px; padding-top: 18px; padding-bottom: 18px; }
+.footbar .site { margin-left: auto; }
 @media (max-width: 860px) {
   .cards, .readout { grid-template-columns: minmax(0, 1fr); }
   .topk { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }

@@ -1,0 +1,63 @@
+# Variant Parallelism
+
+> Variant parallelism is a method for distributed deep learning inference on edge and IoT devices. Every device runs a complete, lightweight variant of a base neural network. A requester combines the answers that arrive before a deadline, so predictions continue when devices are slow or fail.
+
+We published the method in two papers, together with open source code (Apache License 2.0), trained models, and a live demo. The contact is Navidreza Asadi, https://asadi.io.
+
+## How it works
+
+- Model partitioning cuts one network into pieces. The devices then exchange intermediate results, and one missing device stops the prediction. In variant parallelism the devices need no intermediate exchange.
+- The variants derive from a base model such as MobileNetV2. They differ in input resolution and in size, so a slow device can take a small variant and a fast one a large variant.
+- Every device receives the same input and returns its top k classes with their scores, which takes only a few bytes.
+- The requester gives large variants more weight, adds up the scores, and predicts with the answers it has at the deadline. One answer is enough for a prediction.
+- VIP, the second paper, trains diverse students of one larger teacher with knowledge distillation. The students differ in image filter, crop, or class emphasis of the training set.
+
+## Results
+
+We measured these numbers with the published code, except for the accuracy of MobileNetV2 on ImageNet, which is the value published by Keras.
+
+Top-1 accuracy in percent of the combined variants (VP):
+
+| Dataset | Variants | Combined | MobileNetV2 |
+| --- | --- | --- | --- |
+| CIFAR-10 | 5 | 95.8 | 96.7 |
+| CIFAR-100 | 5 | 80.2 | 82.6 |
+| Food-101 | 7 | 79.8 | 82.1 |
+| ImageNet | 7 | 69.5 | 71.3 |
+| SVHN | 5 | 96.9 | 96.6 |
+| Fashion-MNIST | 5 | 95.7 | 95.6 |
+| MNIST | 5 | 99.5 | 99.5 |
+
+Speedup of each variant over MobileNetV2, for the Food-101 models on one CPU core: V1 12.8, V2 8.3, V3 5.8, V4 4.1, V5 3.1, V6 2.4, V7 1.6. The devices work in parallel, so the slowest variant in use sets the speed of the group.
+
+Top-1 accuracy in percent of ensembles of ResNet50 students (VIP):
+
+| Dataset | Teacher | Filter | Crop | Class imbalance |
+| --- | --- | --- | --- | --- |
+| CIFAR-10 | 96.1 | 92.9 | 92.0 | 92.8 |
+| CIFAR-100 | 82.9 | 75.1 | 73.5 | 74.5 |
+
+Seven ImageNet variants as separate processes on a single machine, stopped from the largest to the smallest, with 300 images per step:
+
+| Step | Answers per image | Top-1 | Median latency |
+| --- | --- | --- | --- |
+| All devices | 7 | 66.3 % | 12.7 ms |
+| Vim7 too slow | 6 | 65.0 % | 100.2 ms |
+| Vim7 killed | 6 | 65.0 % | 8.6 ms |
+| Vim6 killed | 5 | 64.0 % | 6.5 ms |
+| Vim5 killed | 4 | 63.7 % | 4.9 ms |
+| Vim4 killed | 3 | 58.0 % | 3.5 ms |
+| Vim3 killed | 2 | 56.0 % | 2.4 ms |
+| Vim2 killed | 1 | 46.7 % | 1.4 ms |
+| All restarted | 7 | 66.3 % | 13.3 ms |
+
+## Papers
+
+- [Variant Parallelism: Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices](https://doi.org/10.1109/JIOT.2023.3285877): Navidreza Asadi and Maziar Goudarzi, IEEE Internet of Things Journal 11(1), pages 345 to 352, 2024. This is the VP paper.
+- [Variant Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI](https://doi.org/10.1109/GCWkshps68340.2025.11590858): Navidreza Asadi, Sagnik Dutta, and Wolfgang Kellerer, IEEE Globecom Workshops, pages 2277 to 2283, 2025. This is the VIP paper.
+
+## Code
+
+- [variant-parallelism](https://github.com/VariantParallelism/variant-parallelism): training, evaluation, runtime for distributed inference, results, and trained models
+- [demo](https://github.com/VariantParallelism/demo): live demo with emulated devices in Docker, and a guide for Raspberry Pi and Jetson Nano boards
+- [Project page](https://variantparallelism.github.io/): interactive figures and results

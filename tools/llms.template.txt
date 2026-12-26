@@ -1,0 +1,42 @@
+# Variant Parallelism
+
+> Variant parallelism is a method for distributed deep learning inference on edge and IoT devices. Every device runs a complete, lightweight variant of a base neural network. A requester combines the answers that arrive before a deadline, so predictions continue when devices are slow or fail.
+
+We published the method in two papers, together with open source code (Apache License 2.0), trained models, and a live demo. The contact is Navidreza Asadi, https://asadi.io.
+
+## How it works
+
+- Model partitioning cuts one network into pieces. The devices then exchange intermediate results, and one missing device stops the prediction. In variant parallelism the devices need no intermediate exchange.
+- The variants derive from a base model such as MobileNetV2. They differ in input resolution and in size, so a slow device can take a small variant and a fast one a large variant.
+- Every device receives the same input and returns its top k classes with their scores, which takes only a few bytes.
+- The requester gives large variants more weight, adds up the scores, and predicts with the answers it has at the deadline. One answer is enough for a prediction.
+- VIP, the second paper, trains diverse students of one larger teacher with knowledge distillation. The students differ in image filter, crop, or class emphasis of the training set.
+
+## Results
+
+We measured these numbers with the published code, except for the accuracy of MobileNetV2 on ImageNet, which is the value published by Keras.
+
+Top-1 accuracy in percent of the combined variants (VP):
+
+{t-vp}
+
+Speedup of each variant over MobileNetV2, for the Food-101 models on one CPU core: {speed}. The devices work in parallel, so the slowest variant in use sets the speed of the group.
+
+Top-1 accuracy in percent of ensembles of ResNet50 students (VIP):
+
+{t-vip}
+
+Seven ImageNet variants as separate processes on a single machine, stopped from the largest to the smallest, with 300 images per step:
+
+{t-faults}
+
+## Papers
+
+- [Variant Parallelism: Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices](https://doi.org/10.1109/JIOT.2023.3285877): Navidreza Asadi and Maziar Goudarzi, IEEE Internet of Things Journal 11(1), pages 345 to 352, 2024. This is the VP paper.
+- [Variant Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI](https://doi.org/10.1109/GCWkshps68340.2025.11590858): Navidreza Asadi, Sagnik Dutta, and Wolfgang Kellerer, IEEE Globecom Workshops, pages 2277 to 2283, 2025. This is the VIP paper.
+
+## Code
+
+- [variant-parallelism](https://github.com/VariantParallelism/variant-parallelism): training, evaluation, runtime for distributed inference, results, and trained models
+- [demo](https://github.com/VariantParallelism/demo): live demo with emulated devices in Docker, and a guide for Raspberry Pi and Jetson Nano boards
+- [Project page](https://variantparallelism.github.io/): interactive figures and results

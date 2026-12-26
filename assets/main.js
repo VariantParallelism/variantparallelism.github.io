@@ -201,23 +201,6 @@ function topk() {
     svg("text", { class: "mut", x: 516, y: i === 3 ? m + 24 : m - 9 }, "top k classes"));
 });
 
-const KERAS = 71.3;   // not measured by us: https://keras.io/api/applications/
-
-// ---- tables ------------------------------------------------------------------
-function row(table, cells) {
-  const tr = el("tr");
-  for (const c of cells) {
-    const td = el("td");
-    td.textContent = c;
-    tr.append(td);
-  }
-  $(table).tBodies[0].append(tr);
-}
-for (const [d, v] of Object.entries(DATA.vp)) row("t-vp", [d, v.variants.length, one(v.combined), one(v.baseline ?? KERAS)]);
-for (const [d, v] of Object.entries(DATA.vip)) row("t-vip", [d, ...[v.teacher, v.filter, v.crop, v.imbalance].map((x) => one(x[0]))]);
-const cap = (s) => (s[0].toUpperCase() + s.slice(1)).replace("nodes", "devices").replace(/[Vv]im(\d)/, "Vim$1");
-for (const f of DATA.faults) row("t-faults", [cap(f.phase), f.answers, `${one(f.top1)} %`, `${one(f.p50)} ms`]);
-
 // ---- page --------------------------------------------------------------------
 const bar = $("topbar"), menu = $("menu"), theme = $("theme"), root = document.documentElement;
 const setMenu = (open) => { bar.classList.toggle("open", open); menu.setAttribute("aria-expanded", open); menu.setAttribute("aria-label", open ? "Close the menu" : "Open the menu"); };

@@ -1,8 +1,11 @@
-"""Write assets/data.js from the results of the main repository.
+"""Write assets/data.js, the tables in index.html, llms.txt and sitemap.xml from the results of the main
+repository. The tables are plain HTML, because many crawlers do not run JavaScript.
 
     python tools/make_data.py ../variant-parallelism/results
 """
+import datetime
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -57,3 +60,41 @@ body = json.dumps({"vp": vp, "vip": vip, "faults": faults, "speed": speed, "work
                    "sweep": sweep, "example": example}, separators=(",", ":"))
 out.write_text(f"// Written by tools/make_data.py from variant-parallelism/results.\nconst DATA = {body};\n")
 print(out)
+
+KERAS = 71.3   # MobileNetV2 on ImageNet, not measured by us: https://keras.io/api/applications/
+
+
+def title_case(phase):
+    text = phase[0].upper() + phase[1:].replace("nodes", "devices")
+    return re.sub(r"[Vv]im(\d)", r"Vim\1", text)
+
+
+TABLES = {
+    "t-vp": [[d, len(v["variants"]), f"{v['combined']:.1f}", f"{v['baseline'] or KERAS:.1f}"]
+             for d, v in vp.items()],
+    "t-vip": [[d, *(f"{v[s][0]:.1f}" for s in ("teacher", *STRATEGIES))] for d, v in vip.items()],
+    "t-faults": [[title_case(f["phase"]), f"{f['answers']:g}", f"{f['top1']:.1f} %", f"{f['p50']:.1f} ms"]
+                 for f in faults],
+}
+site = out.parent.parent
+page = (site / "index.html").read_text()
+markdown = {}
+for name, rows in TABLES.items():
+    pattern = rf'(<table id="{name}"><thead>)(.*?)(</thead><tbody>)(.*?)(</tbody>)'
+    head = re.findall(r"<th>(.*?)</th>", re.search(pattern, page, re.DOTALL)[2])
+    cells = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
+    page = re.sub(pattern, lambda m, c=cells: m[1] + m[2] + m[3] + c + m[5], page, flags=re.DOTALL)
+    markdown[name] = "\n".join("| " + " | ".join(map(str, row)) + " |"
+                               for row in [head, ["---"] * len(head), *rows])
+(site / "index.html").write_text(page)
+llms = (Path(__file__).parent / "llms.template.txt").read_text()
+for name, table in markdown.items():
+    llms = llms.replace("{" + name + "}", table)
+llms = llms.replace("{speed}", ", ".join(f"{v.upper()} {x:.1f}" for v, x in speed.items()
+                                          if v != "mobilenetv2"))
+(site / "llms.txt").write_text(llms)
+(site / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://variantparallelism.github.io/</loc><lastmod>{datetime.date.today()}</lastmod></url>
+</urlset>
+""")

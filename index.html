@@ -3,12 +3,122 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Variant Parallelism</title>
-  <meta name="description" content="Every device runs a complete, lightweight variant of a neural network. A requester combines the answers that arrive in time, so the system keeps answering when devices fail.">
+  <title>Variant Parallelism: distributed neural network inference on edge and IoT devices</title>
+  <meta name="description" content="Distributed deep learning inference for edge and IoT devices. Every device runs a complete, lightweight variant of a neural network, and the system keeps answering when devices fail. Papers, code, and live demo.">
   <meta name="author" content="Navidreza Asadi">
-  <meta property="og:title" content="Variant Parallelism">
-  <meta property="og:description" content="Fast distributed inference that keeps answering when devices fail.">
-  <meta property="og:url" content="https://variantparallelism.github.io">
+  <link rel="canonical" href="https://variantparallelism.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Variant Parallelism">
+  <meta property="og:title" content="Variant Parallelism: distributed neural network inference on edge and IoT devices">
+  <meta property="og:description" content="Distributed deep learning inference for edge and IoT devices. Every device runs a complete, lightweight variant of a neural network, and the system keeps answering when devices fail. Papers, code, and live demo.">
+  <meta property="og:url" content="https://variantparallelism.github.io/">
+  <meta property="og:image" content="https://variantparallelism.github.io/assets/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Variant Parallelism, fast distributed inference that keeps answering when devices fail">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="text/markdown" href="llms.txt" title="Summary for language models">
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://variantparallelism.github.io/#site",
+   "url": "https://variantparallelism.github.io/",
+   "name": "Variant Parallelism",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://asadi.io/#person"
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://asadi.io/#person",
+   "name": "Navidreza Asadi",
+   "url": "https://asadi.io"
+  },
+  {
+   "@type": "ScholarlyArticle",
+   "@id": "https://doi.org/10.1109/JIOT.2023.3285877",
+   "headline": "Variant Parallelism: Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices",
+   "url": "https://doi.org/10.1109/JIOT.2023.3285877",
+   "sameAs": "https://doi.org/10.1109/JIOT.2023.3285877",
+   "author": [
+    {
+     "@id": "https://asadi.io/#person"
+    },
+    {
+     "@type": "Person",
+     "name": "Maziar Goudarzi"
+    }
+   ],
+   "datePublished": "2024",
+   "pagination": "345-352",
+   "isPartOf": {
+    "@type": "PublicationIssue",
+    "issueNumber": "1",
+    "isPartOf": {
+     "@type": "PublicationVolume",
+     "volumeNumber": "11",
+     "isPartOf": {
+      "@type": "Periodical",
+      "name": "IEEE Internet of Things Journal"
+     }
+    }
+   },
+   "keywords": "variant parallelism, distributed inference, edge AI, Internet of Things, fault tolerance, ensemble, MobileNetV2"
+  },
+  {
+   "@type": "ScholarlyArticle",
+   "@id": "https://doi.org/10.1109/GCWkshps68340.2025.11590858",
+   "headline": "Variant Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI",
+   "url": "https://doi.org/10.1109/GCWkshps68340.2025.11590858",
+   "sameAs": "https://doi.org/10.1109/GCWkshps68340.2025.11590858",
+   "author": [
+    {
+     "@id": "https://asadi.io/#person"
+    },
+    {
+     "@type": "Person",
+     "name": "Sagnik Dutta"
+    },
+    {
+     "@type": "Person",
+     "name": "Wolfgang Kellerer"
+    }
+   ],
+   "datePublished": "2025",
+   "pagination": "2277-2283",
+   "isPartOf": {
+    "@type": "PublicationVolume",
+    "name": "2025 IEEE Globecom Workshops (GC Wkshps)"
+   },
+   "keywords": "variant parallelism, edge AI, knowledge distillation, ensemble diversity, distributed inference"
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "variant-parallelism",
+   "description": "Training, evaluation, and runtime for distributed neural network inference with variant parallelism.",
+   "codeRepository": "https://github.com/VariantParallelism/variant-parallelism",
+   "programmingLanguage": "Python",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "author": {
+    "@id": "https://asadi.io/#person"
+   }
+  },
+  {
+   "@type": "VideoObject",
+   "name": "Variant Parallelism live demo",
+   "description": "Five emulated devices and a base model classify CIFAR-10 test images. Devices are stopped, restarted, and slowed down while predictions continue.",
+   "thumbnailUrl": "https://variantparallelism.github.io/assets/video/demo-poster.jpg",
+   "contentUrl": "https://variantparallelism.github.io/assets/video/demo.mp4",
+   "uploadDate": "2026-12-26",
+   "duration": "PT28S"
+  }
+ ]
+}
+  </script>
   <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/style.css">
@@ -140,13 +250,13 @@
         The variants need between 3 and 31 times fewer multiplications. The devices work in parallel,
         so the slowest variant in use sets the speed of the group.</p>
       <h3 class="gap">VP, accuracy of the combined variants</h3>
-      <div class="scroll"><table id="t-vp"><thead><tr><th>Dataset</th><th>Variants</th><th>Combined</th><th>MobileNetV2</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="t-vp"><thead><tr><th>Dataset</th><th>Variants</th><th>Combined</th><th>MobileNetV2</th></tr></thead><tbody><tr><td>CIFAR-10</td><td>5</td><td>95.8</td><td>96.7</td></tr><tr><td>CIFAR-100</td><td>5</td><td>80.2</td><td>82.6</td></tr><tr><td>Food-101</td><td>7</td><td>79.8</td><td>82.1</td></tr><tr><td>ImageNet</td><td>7</td><td>69.5</td><td>71.3</td></tr><tr><td>SVHN</td><td>5</td><td>96.9</td><td>96.6</td></tr><tr><td>Fashion-MNIST</td><td>5</td><td>95.7</td><td>95.6</td></tr><tr><td>MNIST</td><td>5</td><td>99.5</td><td>99.5</td></tr></tbody></table></div>
       <h3 class="gap">VIP, ensembles of ResNet50 students</h3>
-      <div class="scroll"><table id="t-vip"><thead><tr><th>Dataset</th><th>Teacher</th><th>Filter</th><th>Crop</th><th>Class imbalance</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="t-vip"><thead><tr><th>Dataset</th><th>Teacher</th><th>Filter</th><th>Crop</th><th>Class imbalance</th></tr></thead><tbody><tr><td>CIFAR-10</td><td>96.1</td><td>92.9</td><td>92.0</td><td>92.8</td></tr><tr><td>CIFAR-100</td><td>82.9</td><td>75.1</td><td>73.5</td><td>74.5</td></tr></tbody></table></div>
       <h3 class="gap">Losing devices, one after another</h3>
       <p>We ran the seven ImageNet variants as separate processes on a single machine and killed them from
         the largest to the smallest, with 300 images per step. All requests were successfully served.</p>
-      <div class="scroll"><table id="t-faults"><thead><tr><th>Step</th><th>Answers per image</th><th>Top-1</th><th>Median latency</th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="t-faults"><thead><tr><th>Step</th><th>Answers per image</th><th>Top-1</th><th>Median latency</th></tr></thead><tbody><tr><td>All devices</td><td>7</td><td>66.3 %</td><td>12.7 ms</td></tr><tr><td>Vim7 too slow</td><td>6</td><td>65.0 %</td><td>100.2 ms</td></tr><tr><td>Vim7 killed</td><td>6</td><td>65.0 %</td><td>8.6 ms</td></tr><tr><td>Vim6 killed</td><td>5</td><td>64.0 %</td><td>6.5 ms</td></tr><tr><td>Vim5 killed</td><td>4</td><td>63.7 %</td><td>4.9 ms</td></tr><tr><td>Vim4 killed</td><td>3</td><td>58.0 %</td><td>3.5 ms</td></tr><tr><td>Vim3 killed</td><td>2</td><td>56.0 %</td><td>2.4 ms</td></tr><tr><td>Vim2 killed</td><td>1</td><td>46.7 %</td><td>1.4 ms</td></tr><tr><td>All restarted</td><td>7</td><td>66.3 %</td><td>13.3 ms</td></tr></tbody></table></div>
     </section>
 
     <section class="wrap" id="demo">
@@ -165,6 +275,9 @@ docker compose up        # then open http://localhost:8090</code></pre>
       <p class="muted small">Minimum requirements: Docker with Compose v2, an x86_64 or arm64 machine with two
         CPU cores, 1 GB of free memory, and 1 GB of disk space. A GPU is not needed. The first start needs
         an internet connection.</p>
+      <p>The demo also runs on edge devices such as Raspberry Pi and Jetson Nano boards. The
+        <a href="https://github.com/VariantParallelism/demo#run-it-on-raspberry-pi-and-jetson-nano-boards">guide</a>
+        starts a worker on each board and the dashboard on your computer.</p>
     </section>
 
     <section class="wrap" id="code">
@@ -215,6 +328,14 @@ docker compose up        # then open http://localhost:8090</code></pre>
 }</code></pre></div>
     </section>
   </main>
+  <footer class="footbar">
+    <div class="wrap">
+      <span>© 2026 <a href="https://asadi.io">Navidreza Asadi</a></span>
+      <span><a href="https://github.com/VariantParallelism/variantparallelism.github.io/blob/main/LICENSE">Apache License 2.0</a></span>
+      <span>Updated in December 2026</span>
+      <a class="site" href="https://asadi.io">asadi.io</a>
+    </div>
+  </footer>
   <script src="assets/data.js"></script>
   <script src="assets/main.js"></script>
 </body>
