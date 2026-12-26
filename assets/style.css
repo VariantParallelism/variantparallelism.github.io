@@ -105,7 +105,7 @@ table { border-collapse: collapse; width: 100%; font-size: 17px; margin: 8px 0 1
 th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 td i { font-style: normal; color: var(--muted); }
-pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 15px; line-height: 1.5; margin: 0 0 18px; }
+pre { background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 15px; line-height: 1.5; margin: 0 0 18px; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
 p code { padding: 1px 6px; border-radius: 5px; background: color-mix(in srgb, var(--accent) 16%, transparent); white-space: nowrap; }
 .bib { position: relative; margin-bottom: 26px; }
