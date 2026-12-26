@@ -155,7 +155,7 @@ function speeds() {
 // ---- top k -----------------------------------------------------------------------
 let k = 2;
 function topk() {
-  const ex = DATA.example, short = ex.classes.map((c) => c.replace("french onion", "onion")), ks = Object.keys(DATA.sweep), panels = [];
+  const ex = DATA.example, short = ex.classes.map((c) => c.replace("french onion ", "")), ks = Object.keys(DATA.sweep), panels = [];
   $("ks").replaceChildren(...[1, 2, 5, 10].map((n) => {
     const b = el("button", "", `k = ${n}`);
     b.type = "button";
