@@ -61,3 +61,8 @@ Seven ImageNet variants as separate processes on a single machine, stopped from 
 - [variant-parallelism](https://github.com/VariantParallelism/variant-parallelism): training, evaluation, runtime for distributed inference, results, and trained models
 - [demo](https://github.com/VariantParallelism/demo): live demo with emulated devices in Docker, and a guide for Raspberry Pi and Jetson Nano boards
 - [Project page](https://variantparallelism.github.io/): interactive figures and results
+
+## Articles
+
+- [VP article](https://asadi.io/ml_systems/Variant-Parallelism-Distributed-Inference-on-IoT-Devices): short introduction to the first paper
+- [VIP article](https://asadi.io/ml_systems/Making-Model-Variants-Diverse-for-Edge-Ensembles): short introduction to the second paper
