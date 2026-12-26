@@ -14,6 +14,7 @@ RUNS = [("CIFAR-10", "cifar10"), ("CIFAR-100", "cifar100"), ("Food-101", "food10
         ("ImageNet", "imagenet-2023"), ("SVHN", "svhn"), ("Fashion-MNIST", "fashion_mnist"),
         ("MNIST", "mnist")]
 STRATEGIES = ["filter", "crop", "imbalance"]
+KERAS = 71.3   # MobileNetV2 on ImageNet, not measured by us: https://keras.io/api/applications/
 root = Path(sys.argv[1])
 
 
@@ -34,7 +35,8 @@ for title, run in RUNS:
         "subsets": {k: r(v) for k, v in d["subsets"].items()},
         "combined": r(d["k_sweep"]["2"]["top1"]),
         "paper": d["k_sweep"]["2"]["paper_top1"],
-        "baseline": base and r(base["top1"]),
+        "baseline": r(base["top1"]) if base else KERAS,
+        "published": not base,
         "baselinePaper": base and base["paper_top1"],
     }
 vip = {}
@@ -62,16 +64,13 @@ body = json.dumps({"vp": vp, "vip": vip, "faults": faults, "speed": speed, "work
 out.write_text(f"// Written by tools/make_data.py from variant-parallelism/results.\nconst DATA = {body};\n")
 print(out)
 
-KERAS = 71.3   # MobileNetV2 on ImageNet, not measured by us: https://keras.io/api/applications/
-
-
 def title_case(phase):
     text = phase[0].upper() + phase[1:].replace("nodes", "devices")
     return re.sub(r"[Vv]im(\d)", r"Vim\1", text)
 
 
 TABLES = {
-    "t-vp": [[d, len(v["variants"]), f"{v['combined']:.1f}", f"{v['baseline'] or KERAS:.1f}"]
+    "t-vp": [[d, len(v["variants"]), f"{v['combined']:.1f}", f"{v['baseline']:.1f}"]
              for d, v in vp.items()],
     "t-vip": [[d, *(f"{v[s][0]:.1f}" for s in ("teacher", *STRATEGIES))] for d, v in vip.items()],
     "t-faults": [[title_case(f["phase"]), f"{f['answers']:g}", f"{f['top1']:.1f} %", f"{f['p50']:.1f} ms"]

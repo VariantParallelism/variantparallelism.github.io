@@ -69,12 +69,12 @@ function update() {
     : `${n} of ${on.length} devices, ${lost >= 0 ? `${one(lost)} points below` : `${one(-lost)} points above`} all of them`;
   $("lab-foot").textContent = `Each dot is one of the ${Object.keys(d.subsets).length} combinations of variants, measured on the full test set. Select a dot to see its combination.` +
     (timed() ? " We timed the Food-101 variants on one CPU core." : " We compare the multiplications here, because we did not time these variants.") +
-    (d.baseline ? " The dashed line is one device with MobileNetV2. It gives no answer when that device fails." : "");
+    ` The dashed line is one device with MobileNetV2${d.published ? " and the accuracy published by Keras" : ""}. It gives no answer when that device fails.`;
   plot();
 }
 function plot() {
   const d = DATA.vp[name], box = $("plot"), W = Math.max(280, box.clientWidth), H = 250, L = 44, R = 12, T = 22, B = 44;
-  const values = Object.values(d.subsets).concat(d.baseline ?? []);
+  const values = Object.values(d.subsets).concat(d.baseline);
   const lo = Math.min(...values), hi = Math.max(...values);
   const step = [0.1, 0.2, 0.5, 1, 2, 5, 10].find((s) => (hi - lo) / s <= 5);
   const y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step, N = on.length + (bySpeed ? 1 : 0);
