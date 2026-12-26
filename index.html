@@ -121,7 +121,7 @@
   </script>
   <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/style.css?v=4b39d2b0">
+  <link rel="stylesheet" href="assets/style.css?v=2ac65071">
 </head>
 <body>
   <svg hidden aria-hidden="true"><symbol id="i-paper" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></symbol><symbol id="i-demo" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></symbol></svg>
@@ -167,6 +167,15 @@
         <a class="button" href="https://github.com/VariantParallelism/variant-parallelism"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code and artifact</a>
         <a class="button" href="https://github.com/VariantParallelism/demo"><svg class="icon" aria-hidden="true"><use href="#i-demo"/></svg>Live demo</a>
       </p>
+      <ul class="badges" aria-label="Artifact">
+        <li><a href="https://github.com/VariantParallelism/variant-parallelism/blob/main/ARTIFACT.md">Artifact available</a></li>
+        <li><a href="https://github.com/VariantParallelism/variant-parallelism/blob/main/ARTIFACT.md">Functional, tested by us</a></li>
+        <li><a href="https://github.com/VariantParallelism/variant-parallelism/blob/main/ARTIFACT.md">VP results reproduced by us</a></li>
+      </ul>
+      <details class="abstract"><summary>VP abstract, Variant Parallelism: Lightweight Deep Convolutional Models for Distributed Inference on IoT Devices</summary>
+        <p>Two major techniques are commonly used to meet real-time inference limitations when distributing models across resource-constrained IoT devices: 1) model parallelism (MP) and 2) class parallelism (CP). In MP, transmitting bulky intermediate data (orders of magnitude larger than input) between devices imposes huge communication overhead. Although CP solves this problem, it has limitations on the number of submodels. In addition, both solutions are fault intolerant, an issue when deployed on edge devices. We propose variant parallelism (VP), an ensemble-based deep learning distribution method where different variants of a main model are generated and can be deployed on separate machines. We design a family of lighter models around the original model, and train them simultaneously to improve accuracy over single models. Our experimental results on six common mid-sized object recognition data sets demonstrate that our models can have 5.8× – 7.1× fewer parameters, 4.3× – 31× fewer multiply accumulations (MACs), and 2.5× – 13.2× less response time on atomic inputs compared to MobileNetV2 while achieving comparable or higher accuracy. Our technique easily generates several variants of the base architecture. Each variant returns only 2k outputs (1 ≤ k ≤ #classes/2), representing Top-k classes, instead of tons of floating point values required in MP. Since each variant provides a full-class prediction, our approach maintains higher availability compared with MP and CP in presence of failure.</p></details>
+      <details class="abstract"><summary>VIP abstract, Variant Generation and Diversity Strategies for Enhanced Variant Parallelism in Edge AI</summary>
+        <p>Serving deep learning models on IoT edge devices faces considerable challenges because of their restricted computational capabilities. Variant Parallelism (VP) mitigates this by distributing lightweight model variants, but has two main limitations: (i) variant generation typically lacks a systematic approach to ensure diversity, and (ii) ensembles composed of identical-sized variants underperform compared to heterogeneous ensembles. To address these issues, we propose Variant-Improved Parallelism (VIP), which advances VP through two main innovations. First, VIP introduces a structured variant generation pipeline that leverages knowledge distillation and targeted model slicing to efficiently produce diverse variants. Second, it employs diversity-inducing methods, such as data augmentation and class-imbalanced training, to enable effective homogeneous ensembles, expanding VP’s utility in environments with similar device capabilities. Experiments on ResNet50 with CIFAR10, CIFAR100, and ImageNet-1K demonstrate that VIP achieves consistent accuracy gains of up to 10%, while preserving VP’s advantages in fault tolerance and communication efficiency, supporting scalable and adaptive edge AI deployments.</p></details>
     </div>
   </header>
 
@@ -275,7 +284,7 @@
           largest variants and the base model, restart them, and slow one device down. The photos come from the
           <a href="https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/">Food-101 dataset</a> by Bossard et al.</figcaption>
       </figure>
-      <pre><code>git clone https://github.com/VariantParallelism/demo &amp;&amp; cd demo
+      <pre><code>git clone --depth 1 https://github.com/VariantParallelism/demo &amp;&amp; cd demo
 docker compose up        # then open http://localhost:8090</code></pre>
       <p class="muted small">Minimum requirements: Docker with Compose v2, an x86_64 or arm64 machine with two
         CPU cores, 1 GB of free memory, and 1 GB of disk space. A GPU is not needed. The first start needs
