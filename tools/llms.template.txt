@@ -8,7 +8,7 @@ We published the method in two papers, together with open source code (Apache Li
 
 - Model partitioning, the usual alternative, cuts one network into pieces, so devices have to exchange intermediate results and a single missing device stops the prediction. Variant parallelism avoids both because every variant is a complete network.
 - The variants derive from a base model such as MobileNetV2. They differ in input resolution and in size, so a slow device can take a small variant and a fast one a large variant.
-- Every device receives the same input and returns its top k classes with their scores, which takes only a few bytes.
+- Every device receives the input and returns its top k classes with their scores, which takes only a few bytes.
 - The requester gives large variants more weight, adds up the scores, and predicts with the answers it has at the deadline. One answer is enough for a prediction.
 - VIP, the second paper, uses knowledge distillation to train students of one larger teacher that differ in image filter, crop, or class emphasis of the training set.
 
