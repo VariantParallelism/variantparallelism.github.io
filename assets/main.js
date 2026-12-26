@@ -176,9 +176,6 @@ function topk() {
     return p;
   }));
   panels.forEach(([title, , items], i) => bars($("topk").children[i].lastChild, `${title}: scores of six classes`, items, { H: 205, B: 82, max: 1, turn: true }));
-  const [top1, bytes] = DATA.sweep[k];
-  $("k-bytes").textContent = bytes === 1 ? "1 byte" : `${bytes} bytes`;
-  $("k-note").textContent = `${one(top1)} % accuracy with all seven variants`;
   const box = $("k-plot"), W = Math.max(260, box.clientWidth), H = 190, L = 44, T = 26, B = 44, lo = 78, hi = 81;
   const x = (i) => L + (i + .5) * (W - L - 8) / ks.length, y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
   const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Accuracy on Food-101 for different k. It is almost constant from k = 2 on." });

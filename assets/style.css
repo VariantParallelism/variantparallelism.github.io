@@ -60,6 +60,7 @@ main p, .hero .intro, figcaption { text-align: justify; hyphens: auto; }
 .device[aria-pressed="false"] { background: transparent; border: 1.5px dashed var(--muted); }
 .device[aria-pressed="false"] b { color: var(--muted); }
 .device[aria-pressed="false"] .st { color: var(--muted); }
+#k-plot { margin: 6px 0 14px; }
 .readout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; align-items: center; }
 .score + .score { margin-top: 14px; }
 .score span { display: block; font-size: 17px; }
